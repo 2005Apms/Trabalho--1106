@@ -1,0 +1,155 @@
+package com.trabalhoze.quad;
+
+import java.util.ArrayList;
+
+import com.badlogic.gdx.ApplicationAdapter;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.utils.ScreenUtils;
+
+/** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
+public class Main extends ApplicationAdapter {
+    private SpriteBatch batch;
+    private Texture image;
+    
+    int numSprite = 100;
+    Sprite[] spr;
+    
+    int cellLength = 100;
+    no root;
+
+    @Override
+    public void create() {
+        batch = new SpriteBatch();
+        image = new Texture("PERSONAGEM.png");
+        spr = new Sprite[numSprite];
+        root = new no(new Vector2(640/ 2,480/2),null);
+        
+        for(int i = 0; i < spr.length; i++)
+        {
+        	spr[i] = new Sprite(image); 
+        	spr[i].setPosition((float)Math.random() * 640,(float)Math.random() * 480);
+        	root.obj.add(spr[i]);
+        }
+        
+        CreateQuadTree(root);
+    }
+
+    @Override
+    public void render() {
+        ScreenUtils.clear(0.15f, 0.15f, 0.2f, 1f);
+        batch.begin();
+        for(int i = 0; i < spr.length; i++)
+        	spr[i].draw(batch);
+        batch.end();
+    }
+
+    @Override
+    public void dispose() {
+        batch.dispose();
+        image.dispose();
+    }
+    
+    public void CreateQuadTree(no root)
+    {
+    	System.out.println("a");
+    	System.out.println(root.posicao.x + root.posicao.y);
+    	
+    	no tempCimaEsquerda = null;
+    	no tempCimaDireita = null;
+    	no tempEmbaixoEsquerda = null;
+    	no tempEmbaixoDireita = null;
+    	
+    	// funçao de parada 
+    	if(root.obj.size() < 5)
+    	{
+    		return;
+    	}
+    	// funçao recursiva 
+    	else
+    	{
+    		for(Sprite s : root.obj)
+    		{
+    			if(s.getY() < root.posicao.y)
+    			{
+    				if(s.getX() < root.posicao.x)
+    				{
+    					Vector2 newPos = new Vector2(root.posicao.x - cellLength,root.posicao.x - cellLength);
+    					
+    					if(tempEmbaixoEsquerda == null)
+    						tempEmbaixoEsquerda = new no(newPos,root);
+    					
+    					tempEmbaixoEsquerda.obj.add(s);
+    				}
+    				if(s.getX() > root.posicao.x)
+    				{
+    					Vector2 newPos = new Vector2(root.posicao.x + cellLength,root.posicao.x - cellLength);
+    					
+    					if(tempEmbaixoEsquerda == null)
+    						tempEmbaixoEsquerda = new no(newPos,root);
+    					
+    					tempEmbaixoEsquerda.obj.add(s);
+    				}
+    			}
+    			if(s.getY() > root.posicao.y)
+    			{
+    				if(s.getX() < root.posicao.x)
+    				{
+    					Vector2 newPos = new Vector2(root.posicao.x - cellLength,root.posicao.x + cellLength);
+    					
+    					if(tempEmbaixoEsquerda == null)
+    						tempEmbaixoEsquerda = new no(newPos,root);
+    					
+    					tempEmbaixoEsquerda.obj.add(s);
+    				}
+    				if(s.getX() < root.posicao.x)
+    				{
+    					Vector2 newPos = new Vector2(root.posicao.x - cellLength,root.posicao.x + cellLength);
+    					
+    					if(tempEmbaixoEsquerda == null)
+    						tempEmbaixoEsquerda = new no(newPos,root);
+    					
+    					tempEmbaixoEsquerda.obj.add(s);
+    				}
+    			}
+    			
+    			if(tempCimaDireita != null)
+    				CreateQuadTree(tempCimaDireita);
+    			if(tempEmbaixoEsquerda != null)
+    				CreateQuadTree(tempEmbaixoEsquerda);
+    			if(tempEmbaixoDireita != null)
+    				CreateQuadTree(tempEmbaixoDireita);
+    			if(tempCimaEsquerda != null)
+    				CreateQuadTree(tempCimaEsquerda);
+    		}
+    	}
+    }
+   
+}
+
+class no 
+{
+	public Vector2 posicao = new Vector2(0,0);
+	public no pai;
+	public ArrayList<Sprite> obj;
+	
+	public no(Vector2 pos, no pai)
+	{
+		this.posicao = pos;
+		this.pai = pai;
+		obj = new ArrayList<Sprite>();
+	}
+}
+
+class Vector2
+{
+	public float x;
+	public float y;
+	
+	public Vector2(float x, float y)
+	{
+		this.x = x;
+		this.y = y;
+	}
+}
